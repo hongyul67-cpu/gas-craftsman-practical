@@ -214,10 +214,18 @@ const rich = s => {
   return h.replace(/\n/g,'<br>').replace(/<table/g,'<div class="tblwrap"><table').replace(/<\/table>/g,'</table></div>');
 };
 const nz = s => String(s||'').toLowerCase().replace(/[\s\[\]\(\)\.,·:;?？!"“”'’「」『』①②③④⑤⑥⑦⑧⑨⑩㉠㉡㉢㉣㉤\-~～\/]/g,'');
-/* 핵심어가 내 답에 있나 — 「내압 d」 처럼 띄어 쓴 핵심어는 조각마다 따로 찾습니다(검수-실기.py 와 같은 규칙) */
+/* 표시용 핵심어도 수치의 부호·소수점·자릿수를 구분한다. 채점은 학생이 직접 한다. */
+const tidyNums = s => String(s || '').replace(/[０-９]/g, c => c.normalize('NFKC')).replace(/[−–]/g,'-')
+  .replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1')
+  .replace(/([+-])\s+(?=\d)/g,'$1');
+const numTokens = s => (s.match(/[+-]?(?:\d+(?:\.\d+)?|\.\d+)/g) || []).map(Number);
 function keyHit(key, mine){
-  const m = nz(mine); if(!m) return false;
-  return String(key).split(/[\s,]+/).filter(Boolean).every(t => m.includes(nz(t)));
+  const text = tidyNums(mine), m = nz(text);
+  if(!m) return false;
+  const nums = numTokens(text), label = tidyNums(key);
+  if(!numTokens(label).every(n => nums.includes(n))) return false;
+  const bits = label.split(/[\s,]+/).map(nz).filter(Boolean);
+  return bits.length > 0 && bits.every(t => m.includes(t));
 }
 
 let BANK = [], SETS = [], BYID = {}, SBY = {}, PK = null, PLAIN = false;
