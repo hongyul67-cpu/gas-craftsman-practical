@@ -116,6 +116,19 @@ def main():
         if r.get("d"):
             assert r["d"] in ids, (r["i"], r["d"])
 
+
+    # 교재 원문은 그대로 둔다. 로컬 검증본의 보완 항목만 적용한다.
+    override_path = os.path.join(HERE, '_scratch', 'reviewed-bank.json')
+    if os.path.isfile(override_path):
+        with io.open(override_path, encoding='utf-8') as src:
+            reviewed = json.load(src)
+        for item in bank:
+            change = reviewed.get(item['i'])
+            if change:
+                digest = hashlib.sha256(json.dumps(item, ensure_ascii=False, separators=(',', ':')).encode('utf-8')).hexdigest()
+                if digest != change['base']:
+                    raise ValueError('원문 변경으로 다시 확인할 문항 ' + item['i'])
+                item.update(change['delta'])
     built = datetime.date.today().isoformat()
     js = ("/* 자동 생성 — build_bank.py. 손으로 고치지 마세요. 교재 문항이라 커밋 금지(.gitignore) */\n"
           "window.GAS_PBUILT = %s;\nwindow.GAS_PSETS = %s;\nwindow.GAS_PBANK = %s;\n"

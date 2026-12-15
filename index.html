@@ -152,6 +152,7 @@
     <span class="sub" id="hdSub">필답형 + 동영상(작업형)</span>
   </header>
 
+  <div class="muted" style="padding:9px 12px;margin:10px 0;background:#fff4d7;color:#653800;border-radius:8px">교재(2022) 수치와 사진은 시험 연습용입니다. 실제 충전·조작은 하지 마세요. 현장 기준은 <a href="https://www.law.go.kr/" target="_blank" rel="noopener">국가법령정보센터</a>와 <a href="https://www.kgs.or.kr/kgsmain/kgs/acde/view.do" target="_blank" rel="noopener">한국가스안전공사</a>에서 확인하세요.</div>
   <div class="tabs">
     <a class="tab" href="observation-note.html">7~9차시 · 영상 관찰과 필답 근거</a>
     <button class="tab on" data-view="home">🏠 처음으로</button>
@@ -439,7 +440,7 @@ function drawItem(v){
       <div class="qtext">${esc(r.q)}</div>
       ${r.b ? '<div class="box">' + rich(r.b) + '</div>' : ''}
       ${photosHtml(r)}
-      ${r.nd ? '<div class="muted" style="margin-bottom:4px">✍️ 답을 ' + r.nd + '개 써야 합니다</div>' : ''}
+      ${r.nd ? '<div class="muted" style="margin-bottom:4px">✍️ 문제에 나온 각 항목과 요구 개수를 확인하세요.</div>' : ''}
       <textarea class="mine" id="mine" placeholder="답을 써 보세요 (몰라도 [정답 보기]를 누를 수 있어요)"></textarea>
       <div class="row" style="margin-top:10px">
         <button class="btn btn-primary" id="reveal">정답 보기</button>
@@ -495,15 +496,15 @@ function answerBlock(r, mine){
   const keys = r.k || [];
   const hit = keys.filter(k => keyHit(k, mine)).length;
   return el(`<div>
-    <div class="ans"><div class="muted" style="font-weight:800;color:#0a7a3c">정답</div>
+    <div class="ans"><div class="muted" style="font-weight:800;color:#0a7a3c">${r.rev?'수업용 검토 답안':'교재 예시 답안'}</div>
       ${r.a.map(x => '<div class="ln">' + esc(x) + '</div>').join('')}
-      ${r.nd && r.a.length > r.nd ? '<div class="muted" style="margin-top:4px">교재 정답 줄이 ' + r.a.length + '개입니다 — 이 가운데 ' + r.nd + '개를 맞게 쓰면 됩니다.</div>' : ''}
+      ${r.nd && r.a.length > r.nd ? '<div class="muted" style="margin-top:4px">정답에는 예시와 보충 설명도 포함됩니다. 답의 줄 수 대신 문제에서 요구한 항목별로 확인하세요.</div>' : ''}
     </div>
     ${keys.length ? `<div class="keys"><span class="muted">채점 핵심어 ${mine && mine.trim() ? hit + '/' + keys.length + '개가 내 답에 있음' : ''}</span>
         ${keys.map(k => '<span class="key ' + (keyHit(k, mine)?'hit':'') + '">' + (keyHit(k, mine)?'✔ ':'') + esc(k) + '</span>').join('')}</div>` : ''}
     ${r.e ? '<div class="explain">' + rich(r.e) + '</div>' : ''}
     ${figHtml(r.i)}
-    ${r.l ? '<div class="law">⚖️ 법령 수치 문항(' + esc(r.l) + ') — 정답은 교재(2022년) 기준입니다. 기준이 바뀌었을 수 있어요.</div>' : ''}
+    ${r.l ? '<div class="law">⚖️ 법령 수치 문항(' + esc(r.l) + ') — 과거 교재 기준입니다. 적용 시점과 시설별 현행 기준을 따로 확인하세요.</div>' : ''}
     </div>`);
 }
 function pushWrong(r, mine){
@@ -652,7 +653,7 @@ function drawMock(v){
       <div class="qtext">${esc(r.q)}</div>
       ${r.b ? '<div class="box">' + rich(r.b) + '</div>' : ''}
       ${photosHtml(r)}
-      ${r.nd ? '<div class="muted" style="margin-bottom:4px">✍️ 답을 ' + r.nd + '개 써야 합니다</div>' : ''}
+      ${r.nd ? '<div class="muted" style="margin-bottom:4px">✍️ 문제에 나온 각 항목과 요구 개수를 확인하세요.</div>' : ''}
       <textarea class="mine" id="mine" placeholder="답을 쓰세요"></textarea>
       <div class="row" style="margin-top:10px">
         <button class="btn" id="mPrev" ${M.cur===0?'disabled':''}>← 이전</button>
