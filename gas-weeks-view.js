@@ -146,6 +146,109 @@
     const span = range(card.querySelector('b')?.textContent || '');
     return span && week >= span[0] && week <= span[1];
   });
+  // 설명 장은 영상 A·B, 시범 장은 각 주의 유인물과 동일한 가상 자료를 다룬다.
+  const reviewByWeek = {
+  "12": [
+    [
+      "영상 A에서 T-12의 L은 09:10:00과 09:10:02에 각각 어떻게 보이나요?",
+      "09:10:00에는 L이 꺼져 있고 09:10:02에는 켜져 있습니다. 09:10:04에도 켜진 모습입니다."
+    ],
+    [
+      "영상 E에서 T-50의 L이 처음 켜져 보이는 시각과 다시 꺼져 보이는 시각은 언제인가요?",
+      "처음 점등이 보이는 시각은 13:00:02, 뒤에 소등이 보이는 시각은 13:00:06입니다. 장면 사이의 정확한 전환 시각은 이 띠만으로 정할 수 없습니다."
+    ]
+  ],
+  "13": [
+    [
+      "카드와 영상 A의 식별번호가 T-12로 같아도 카드의 20 °C를 09:10:02의 값으로 적을 수 있나요?",
+      "카드에 T-12와 20 °C가 있지만 그 온도를 기록한 시각은 없습니다. 영상 시각과 일치하는 값으로 적는 것은 보류합니다."
+    ],
+    [
+      "필답 카드 R-1의 물질표에 적힌 가상 물질명과 상태를 근거 문장으로 말해 보세요.",
+      "R-1 물질표에 따르면 T-50의 가상 물질은 누리이고 상태는 기체입니다. 표시등의 기능은 이 물질표로 알 수 없습니다."
+    ]
+  ],
+  "14": [
+    [
+      "영상 A에서 짝의 해설 ㉠과 ㉡ 중 어느 쪽이 09:10:02의 관찰과 맞나요?",
+      "㉠입니다. T-12의 L이 켜진 것은 화면에서 보입니다. ㉡이 주장한 고장 여부는 이 장의 자료만으로 알 수 없습니다."
+    ],
+    [
+      "E의 해설 ㉯ 중 영상만으로 확인할 수 없는 부분을 고치면 어떻게 되나요?",
+      "13:00:02 T-50의 L이 켜진 것으로 고칩니다. 정지 여부는 확인되지 않아 별도 기록이 필요합니다."
+    ]
+  ],
+  "15": [
+    [
+      "T-12의 계측 기록 K는 09:10:02 장면보다 얼마나 앞서며, 값 12 kPa를 그 장면에 옮겨도 될까요?",
+      "09:08:00의 기록이 2분 2초 앞섭니다. 09:10:02에 해당하는 계측 기록이 없어서 그 값은 미확인입니다."
+    ],
+    [
+      "영상 E의 13:00:02와 기록 K-5에서 같은 항목과 다른 항목을 하나씩 찾으세요.",
+      "장치는 모두 T-50입니다. K-5의 시각 12:57:30은 2분 32초 앞서므로 E의 장면과 같은 시각의 기록이 아닙니다."
+    ]
+  ],
+  "16": [
+    [
+      "영상 B의 09:20:00과 09:20:02에 식별판에서 직접 읽을 수 있는 글자는 어떻게 다른가요?",
+      "처음에는 T-21을 읽습니다. 2초 뒤에는 T- 뒤가 가려져 T-??로 기록합니다. 같은 번호일 것이라는 생각은 추정으로 구분합니다."
+    ],
+    [
+      "영상 G의 첫 장면과 첨부표의 장치 번호는 어떻게 다른가요?",
+      "15:10:00의 화면은 T-70이고 첨부표에는 T-71이 적혀 있습니다. 뒤 두 장면은 식별판이 가려져 번호를 확인할 수 없습니다."
+    ]
+  ],
+  "17": [
+    [
+      "짝이 말한 “T-22가 정지했다”는 해석을 확인하려면 어떤 두 자료가 더 필요할까요?",
+      "09:20:04의 식별판이 보이는 원장면과 그 시각 해당 장치의 운전 기록이 필요합니다. L 소등만으로 장치 번호나 정지를 판단하지 않습니다."
+    ],
+    [
+      "영상 G의 15:10:04에 식별판만 새로 보여 T-71로 확인된다면 해석 ㉮에서 무엇을 더 확인해야 할까요?",
+      "번호는 확인되지만 정지 여부는 남습니다. 같은 시각 T-71의 기록에서도 정지가 확인될 때 두 내용을 함께 받아들입니다."
+    ]
+  ]
+};
+  function addReview(stage, week, index, prompt) {
+    const pair = reviewByWeek[week]?.[stage.classList.contains('wk') ? 1 : 0];
+    if (!pair) return;
+    const parent = prompt.closest('p') || prompt;
+    parent.remove();
+    const area = document.createElement('div');
+    area.className = 'gas-review-box';
+    const question = document.createElement('p');
+    question.className = 'prompt';
+    question.textContent = pair[0];
+    const reason = document.createElement('p');
+    reason.className = 'gas-review-reason';
+    reason.textContent = pair[1];
+    const controls = document.createElement('div');
+    controls.append(question);
+    function toggle(host, target, name, after, id) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      target.id = 'gas-review-' + index + '-' + id;
+      button.setAttribute('aria-controls', target.id);
+      const show = open => {
+        target.hidden = !open;
+        button.setAttribute('aria-expanded', String(open));
+        button.textContent = open ? after : name;
+      };
+      show(false);
+      button.addEventListener('click', () => {
+        show(target.hidden);
+        if (target.hidden && id === 'q') hideReason(false);
+      });
+      host.append(button, target);
+      return show;
+    }
+    const hideReason = toggle(controls, reason, '근거 보기', '근거 닫기', 'why');
+    toggle(area, controls, '같이 복습하자', '복습 닫기', 'q');
+    stage.append(area);
+  }
+  const reviewStyle = document.createElement('style');
+  reviewStyle.textContent = '.gas-review-box{margin:.8rem 0;overflow-wrap:anywhere}.gas-review-box [hidden]{display:none!important}.gas-review-box button{font:inherit;font-weight:700;background:#126760;color:#fff;border:0;border-radius:.45rem;min-height:44px;padding:.5rem .85rem}.gas-review-box .prompt{font-weight:700}.gas-review-reason{border-left:4px solid #126760;padding:.5rem .8rem;background:#eef7f4;color:#183432}@media print{.gas-review-box{display:none}}';
+  document.head.append(reviewStyle);
   for (const [index, stage] of stages.entries()) {
     const week = +stage.dataset.week;
     if (!week) continue;
@@ -176,6 +279,7 @@
       }
       stage.append(panel);
     }
+    addReview(stage, week, index, prompt);
   }
   const params = new URLSearchParams(location.search);
   function mountStage() {
@@ -186,10 +290,12 @@
     const title=stage.querySelector('h3').textContent.trim(), question=stage.querySelector('.prompt').textContent.trim();
     const target = new URL(location.pathname, location.href);
     target.searchParams.set('slide', String(idx+1));target.hash='slides';
-    const source=[...stage.children].filter(e=>!e.matches('h3,small,.slide-activity-nav,.wk-swipe'));
+    const source=[...stage.children].filter(e=>!e.matches('h3,small,.slide-activity-nav,.wk-swipe,.gas-review-box'));
     const opened=window.SlideActivity.mount({
       title, source, questions:[question,'원자료에서 짝이 다시 찾을 수 있도록 행·사진 위치 또는 영상 시각을 기록하세요.'],
-      items:[{label:'이 주의 짝 실습·인쇄지',url:'handout/class-w'+pad(week)+'.html'},
+      items:[{label:'응용 · 이 주의 짝 실습',url:'handout/class-w'+pad(week)+'.html#practice'},
+        {label:'응용 · 이 주의 유인물',url:'handout/w'+pad(week)+'.html'},
+        {label:'응용 · 단원 보충지',url:'handout/m'+m+'-plus.html'},
         {label:'원래 단원별 교재 목차',url:'https://hongyul67-cpu.github.io/gas-craftsman-master/?bp-order=1'}],
       url:target.href, key:'gas/'+location.pathname.split('/').at(-1)+'/'+(idx+1),
       anchor:stage.lastElementChild, where:'afterend',
