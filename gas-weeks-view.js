@@ -290,7 +290,8 @@
     const title=stage.querySelector('h3').textContent.trim(), question=stage.querySelector('.prompt').textContent.trim();
     const target = new URL(location.pathname, location.href);
     target.searchParams.set('slide', String(idx+1));target.hash='slides';
-    const source=[...stage.children].filter(e=>!e.matches('h3,small,.slide-activity-nav,.wk-swipe,.gas-review-box'));
+    // 학생에게는 해당 장의 원자료와 같은 질문을 주고, 시범 풀이와 교사 해설은 제외한다.
+    const source=[...stage.querySelectorAll(':scope > .wk-ref, :scope > .gas-stage-evidence')];
     const opened=window.SlideActivity.mount({
       title, source, questions:[question,'원자료에서 짝이 다시 찾을 수 있도록 행·사진 위치 또는 영상 시각을 기록하세요.'],
       items:[{label:'응용 · 이 주의 짝 실습',url:'handout/class-w'+pad(week)+'.html#practice'},
@@ -311,6 +312,26 @@
   }
   const stageStyle=document.createElement('style');
   stageStyle.textContent='.gas-stage-evidence{margin:.75rem 0}.gas-stage-evidence img{max-width:100%;height:auto}.gas-stage-evidence video{width:min(100%,300px)}@media print{body.slide-activity-page main#slide-activity-record{display:block!important}body.slide-activity-page .gas-stage-evidence video{display:none}body.slide-activity-page .model,body.slide-activity-page .evidence{margin:2mm 0;padding:2mm}body.slide-activity-page .gas-stage-evidence img{max-height:65mm;object-fit:contain}}';
+  stageStyle.textContent += `
+    body.slide-activity-page #slide-activity-record .hd-two{display:grid;gap:.6em;align-items:start}
+    body.slide-activity-page #slide-activity-record .hd-two>*{min-width:0}
+    body.slide-activity-page #slide-activity-record table{width:100%;border-collapse:collapse;overflow-wrap:anywhere}
+    @media screen and (max-width:820px){
+      body.slide-activity-page #slide-activity-record{padding:.3rem}
+      body.slide-activity-page #slide-activity-record section{min-width:0;padding:.6rem;overflow-wrap:anywhere}
+      body.slide-activity-page #slide-activity-record .hd-two{grid-template-columns:minmax(0,1fr)!important}
+      body.slide-activity-page #slide-activity-record .wk-wide{max-width:100%;overflow-x:auto}
+      body.slide-activity-page #slide-activity-record th,body.slide-activity-page #slide-activity-record td{padding:.2em;word-break:normal}
+      body.slide-activity-page #slide-activity-record figure{max-width:100%;overflow-x:auto}
+    }
+    @media print{
+      body.slide-activity-page #slide-activity-record{padding:0;margin:0;font:10pt/1.3 "Malgun Gothic",sans-serif}
+      body.slide-activity-page #slide-activity-record h1{font-size:15pt;margin:0 0 2mm}
+      body.slide-activity-page #slide-activity-record section{padding:2mm;margin:2mm 0;border-radius:1mm}
+      body.slide-activity-page #slide-activity-record p{margin:1.5mm 0}
+      body.slide-activity-page #slide-activity-record th,body.slide-activity-page #slide-activity-record td{padding:.8mm 1.2mm}
+      body.slide-activity-page #slide-activity-record .wk-swipe{display:none}
+    }`;
   document.head.append(stageStyle);
   function attachStage() {
     if (window.SlideActivity) {startStage();return;}
